@@ -1,5 +1,5 @@
 name: truly_suite_launcher
-description: "A Truly Suite Launcher for Google Play: opens every Truly app, and a web page for a missing one."
+description: "A Truly Suite Launcher, for Google Play and iPhones: opens every Truly app, and shows where to get a missing one."
 publish_to: 'none'
 
 version: 0.1.0+1
@@ -20,6 +20,9 @@ dependencies:
   # brings it: joining the beta is in the browser (the user, 2026-12-31).
   truly_app_update:
     path: ../packages/truly_app_update
+  # Android: the build of an app on this phone, and what installed it.
+  truly_apps:
+    path: ../packages/truly_apps
   truly_ui:
     path: ../packages/truly_ui
   url_launcher: ^6.3.2
@@ -28,10 +31,25 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  # The launcher icons (branding/truly-suite-icons/make_icons.js draws them).
+  flutter_launcher_icons: ^0.14.4
   # The Google Play screenshots (tool/store_screens_test.dart).
   shared_preferences: ^2.5.6
   truly_store_screens:
     path: ../packages/truly_store_screens
+
+# Drawn by branding/truly-suite-icons/make_icons.js into assets/icon; then
+# run `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  image_path: "assets/icon/app_icon.png"
+  android: true
+  adaptive_icon_background: "assets/icon/app_icon_background.png"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  adaptive_icon_foreground_inset: 0
+  min_sdk_android: 24
+  ios: true
+  image_path_ios: "assets/icon/app_icon_ios.png"
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true

@@ -20,6 +20,7 @@ import java.util.concurrent.Executors
  *   trulysuite/apps  `installed` {id} -> whether that app is on the phone;
  *                    `fromPlay` {id} -> whether Google Play installed it
  *                    (2026-12-31);
+ *                    `build` {id} -> its build number on this phone;
  *                    `open` {id} -> opened (its launcher activity), false
  *                    when it is not installed;
  *                    `store` {id} -> its page in the Play Store, else the
@@ -29,7 +30,8 @@ import java.util.concurrent.Executors
  *                    `launchable` -> every app with a home screen icon, {id,
  *                    name}; `icon` {id} -> its icon, a PNG;
  *                    `phoneAndMessaging` -> the ids of the phone's own two
- *                    (2026-12-31, A Truly Suite Launcher).
+ *                    (2026-12-31, A Truly Suite Launcher);
+ *                    `settingsApp` -> the id of its Settings app, or null.
  *
  * Needs no permission: the ids it may see are in its manifest's <queries>.
  * `launchable` sees other apps only where the app itself names the launcher
@@ -62,12 +64,17 @@ class TrulyAppsPlugin : FlutterPlugin {
                 when (call.method) {
                     "installed" -> result.success(launchIntent(app, id) != null)
                     "fromPlay" -> read(result) { installerOf(app, id) == PLAY }
+                    "build" -> read(result) { buildOf(app, id) }
                     "open" -> result.success(open(app, id))
                     "store" -> result.success(store(app, id))
                     "openSms" -> result.success(openSms(app))
                     "launchable" -> read(result) { launchable(app) }
                     "icon" -> read(result) { icon(app, id) }
                     "phoneAndMessaging" -> read(result) { phoneAndMessaging(app) }
+                    "settingsApp" -> read(result) {
+                        Intent(android.provider.Settings.ACTION_SETTINGS)
+                            .resolveActivity(app.packageManager)?.packageName
+                    }
                     // The default texting app's package, or null (2026-10-27).
                     "defaultSms" -> result.success(
                         try { android.provider.Telephony.Sms.getDefaultSmsPackage(app) } catch (e: Exception) { null },
@@ -103,6 +110,17 @@ class TrulyAppsPlugin : FlutterPlugin {
             @Suppress("DEPRECATION")
             context.packageManager.getInstallerPackageName(id)
         }
+
+    /** Throws when [id] is not here. */
+    private fun buildOf(context: Context, id: String): Long {
+        val info = context.packageManager.getPackageInfo(id, 0)
+        return if (android.os.Build.VERSION.SDK_INT >= 28) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            info.versionCode.toLong()
+        }
+    }
 
     private fun launchable(context: Context): List<Map<String, String>> {
         val pm = context.packageManager
