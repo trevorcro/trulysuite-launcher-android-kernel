@@ -16,6 +16,19 @@ dependencies:
   # The whole app: the list and the screen.
   truly_app_launcher:
     path: ../packages/truly_app_launcher
+  # Joining our Android beta (the user, 2026-12-30: "bring in the android beta
+  # tester screen from the sign up app"), which needs a Truly account.
+  truly_beta:
+    path: ../packages/truly_beta
+  truly_api_client:
+    path: ../packages/truly_api_client
+  truly_account:
+    path: ../packages/truly_account
+  truly_sign_in:
+    path: ../packages/truly_sign_in
+  # Their profile: logging out and deleting the account.
+  truly_profile:
+    path: ../packages/truly_profile
   truly_ui:
     path: ../packages/truly_ui
 
@@ -23,6 +36,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  # The Google Play screenshots (tool/store_screens_test.dart).
+  shared_preferences: ^2.5.6
+  truly_store_screens:
+    path: ../packages/truly_store_screens
 
 flutter:
   uses-material-design: true

@@ -1,6 +1,12 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- No permission at all, INTERNET included: it opens apps, and Google
-         Play's page for one that is missing. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- For the beta alone (2026-12-30): which apps take testers, the Truly
+         account, promo codes. Opening apps needs nothing. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- No permission shared with the other Truly apps, as in every one of
+         them: truly_account's. -->
+    <permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
+    <uses-permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
     <application
         android:label="A Truly Suite Launcher"
         android:name="${applicationName}"
@@ -28,6 +34,8 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Its permission is removed above, so it answers no other app. -->
+        <provider android:name="org.unifiedhub.truly_account.SharedSignInProvider" android:exported="false" tools:replace="android:exported" />
     </application>
     <queries>
         <!-- The apps it lists (truly_app_launcher, our_apps.dart): without these Android says
@@ -54,6 +62,13 @@
         <package android:name="com.trulysuite.intrudercam" />
         <package android:name="com.trulysuite.narcolepsy" />
         <package android:name="com.trulysuite.breathwork" />
+        <package android:name="com.trulysuite.grandheistzombieblast" />
+        <!-- The phone's other apps, to add to the launcher (2026-12-31):
+             those with a home screen icon. Not QUERY_ALL_PACKAGES. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
         <!-- Used by the Flutter engine (io.flutter.plugin.text.ProcessTextPlugin). -->
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>

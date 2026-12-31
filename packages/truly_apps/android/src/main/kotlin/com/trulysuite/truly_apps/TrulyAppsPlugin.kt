@@ -3,9 +3,16 @@ package com.trulysuite.truly_apps
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.telecom.TelecomManager
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
+import java.util.concurrent.Executors
 
 /**
  * Our other apps (truly_apps, the user asked 2026-10-22):
@@ -16,12 +23,34 @@ import io.flutter.plugin.common.MethodChannel
  *                    `store` {id} -> its page in the Play Store, else the
  *                    web page of it, false when neither opened;
  *                    `openSms` -> the phone's default texting app opened
- *                    (its main screen, else its new-message screen).
+ *                    (its main screen, else its new-message screen);
+ *                    `launchable` -> every app with a home screen icon, {id,
+ *                    name}; `icon` {id} -> its icon, a PNG;
+ *                    `phoneAndMessaging` -> the ids of the phone's own two
+ *                    (2026-12-31, A Truly Suite Launcher).
  *
  * Needs no permission: the ids it may see are in its manifest's <queries>.
+ * `launchable` sees other apps only where the app itself names the launcher
+ * intent there.
  */
 class TrulyAppsPlugin : FlutterPlugin {
     private var channel: MethodChannel? = null
+
+    /** Names and icons are read off the main thread: a hundred take a while. */
+    private val reader = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+
+    private fun <T> read(result: MethodChannel.Result, work: () -> T) {
+        reader.execute {
+            val answer = try { Result.success(work()) } catch (e: Exception) { Result.failure(e) }
+            main.post {
+                answer.fold(
+                    { result.success(it) },
+                    { result.error("read", it.message, null) },
+                )
+            }
+        }
+    }
 
     override fun onAttachedToEngine(engine: FlutterPlugin.FlutterPluginBinding) {
         val app = engine.applicationContext
@@ -33,6 +62,9 @@ class TrulyAppsPlugin : FlutterPlugin {
                     "open" -> result.success(open(app, id))
                     "store" -> result.success(store(app, id))
                     "openSms" -> result.success(openSms(app))
+                    "launchable" -> read(result) { launchable(app) }
+                    "icon" -> read(result) { icon(app, id) }
+                    "phoneAndMessaging" -> read(result) { phoneAndMessaging(app) }
                     // The default texting app's package, or null (2026-10-27).
                     "defaultSms" -> result.success(
                         try { android.provider.Telephony.Sms.getDefaultSmsPackage(app) } catch (e: Exception) { null },
@@ -57,7 +89,49 @@ class TrulyAppsPlugin : FlutterPlugin {
     override fun onDetachedFromEngine(engine: FlutterPlugin.FlutterPluginBinding) {
         channel?.setMethodCallHandler(null)
         channel = null
+        reader.shutdown()
     }
+
+    private fun launchable(context: Context): List<Map<String, String>> {
+        val pm = context.packageManager
+        val icons = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        return pm.queryIntentActivities(icons, 0)
+            .distinctBy { it.activityInfo.packageName }
+            .filter { it.activityInfo.packageName != context.packageName }
+            .map {
+                mapOf(
+                    "id" to it.activityInfo.packageName,
+                    "name" to it.loadLabel(pm).toString(),
+                )
+            }
+    }
+
+    private fun icon(context: Context, id: String): ByteArray {
+        val picture = context.packageManager.getApplicationIcon(id)
+        val bitmap = Bitmap.createBitmap(ICON, ICON, Bitmap.Config.ARGB_8888)
+        picture.setBounds(0, 0, ICON, ICON)
+        picture.draw(Canvas(bitmap))
+        return ByteArrayOutputStream().use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            bitmap.recycle()
+            it.toByteArray()
+        }
+    }
+
+    /**
+     * What this phone calls and texts with. Where that is one of ours, which
+     * the launcher shows already, the one the phone came with.
+     */
+    private fun phoneAndMessaging(context: Context): List<String> {
+        val telecom = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        val phone = notOurs(telecom?.defaultDialerPackage)
+            ?: if (android.os.Build.VERSION.SDK_INT >= 29) notOurs(telecom?.systemDialerPackage) else null
+        val texts = notOurs(android.provider.Telephony.Sms.getDefaultSmsPackage(context))
+            ?: MESSAGES.firstOrNull { launchIntent(context, it) != null }
+        return listOfNotNull(phone, texts).distinct()
+    }
+
+    private fun notOurs(id: String?): String? = id?.takeUnless { it.startsWith("com.trulysuite.") }
 
     private fun launchIntent(context: Context, id: String): Intent? =
         if (id.isEmpty()) null else context.packageManager.getLaunchIntentForPackage(id)
@@ -105,5 +179,11 @@ class TrulyAppsPlugin : FlutterPlugin {
 
     companion object {
         const val CHANNEL = "trulysuite/apps"
+
+        /** An icon's side in pixels: 48 dp on the sharpest screens. */
+        private const val ICON = 192
+
+        /** The messaging apps phones come with: Google's, Samsung's. */
+        private val MESSAGES = listOf("com.google.android.apps.messaging", "com.samsung.android.messaging")
     }
 }
