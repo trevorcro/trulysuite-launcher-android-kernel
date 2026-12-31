@@ -1,0 +1,63 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No permission at all, INTERNET included: it opens apps, and Google
+         Play's page for one that is missing. -->
+    <application
+        android:label="A Truly Suite Launcher"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <queries>
+        <!-- The apps it lists (truly_app_launcher, our_apps.dart): without these Android says
+             none of them is on the phone. -->
+        <package android:name="com.trulysuite.friends" />
+        <package android:name="com.trulysuite.homescreen" />
+        <package android:name="com.trulysuite.phone" />
+        <package android:name="com.trulysuite.sms" />
+        <package android:name="com.trulysuite.contacts" />
+        <package android:name="com.trulysuite.email" />
+        <package android:name="com.trulysuite.hub" />
+        <package android:name="com.trulysuite.spamblocker" />
+        <package android:name="com.trulysuite.camera" />
+        <package android:name="com.trulysuite.photos" />
+        <package android:name="com.trulysuite.files" />
+        <package android:name="com.trulysuite.mediaplayer" />
+        <package android:name="com.trulysuite.floatplayer" />
+        <package android:name="com.trulysuite.mediaeditor" />
+        <package android:name="com.trulysuite.soundrecorder" />
+        <package android:name="com.trulysuite.screencapture" />
+        <package android:name="com.trulysuite.notes" />
+        <package android:name="com.trulysuite.locate" />
+        <package android:name="com.trulysuite.pocket" />
+        <package android:name="com.trulysuite.intrudercam" />
+        <package android:name="com.trulysuite.narcolepsy" />
+        <package android:name="com.trulysuite.breathwork" />
+        <!-- Used by the Flutter engine (io.flutter.plugin.text.ProcessTextPlugin). -->
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+</manifest>

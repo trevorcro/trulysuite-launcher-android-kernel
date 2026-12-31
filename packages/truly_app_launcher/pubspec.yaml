@@ -1,0 +1,33 @@
+name: truly_app_launcher
+description: "Our apps in one place: the list of them with their icons, and the screen that opens them and gets the missing ones. Installs nothing itself. A Truly Suite Launcher (2026-12-30)."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+# Goes to Google Play in TrulySuiteLauncher: never a dependency that brings a
+# permission, and never truly_app_installer, which stands on this one.
+dependencies:
+  flutter:
+    sdk: flutter
+  truly_ui:
+    path: ../truly_ui
+  # Android: whether an app is on the phone, and opening it.
+  truly_apps:
+    path: ../truly_apps
+  # iPhone: opening apps by their links. Both: the page to get one from.
+  url_launcher: ^6.3.2
+  # The apps hidden.
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  assets:
+    # The listed apps' icons (tool/app_icons.py makes them).
+    - assets/apps/

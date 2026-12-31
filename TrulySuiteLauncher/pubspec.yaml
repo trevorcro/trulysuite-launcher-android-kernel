@@ -1,0 +1,28 @@
+name: truly_suite_launcher
+description: "A Truly Suite Launcher for Google Play: opens every Truly app, and Google Play's page for a missing one."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+# Never truly_app_installer: Google Play refuses an app that installs others
+# (test/play_rules_test.dart checks).
+dependencies:
+  flutter:
+    sdk: flutter
+  # The whole app: the list and the screen.
+  truly_app_launcher:
+    path: ../packages/truly_app_launcher
+  truly_ui:
+    path: ../packages/truly_ui
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
