@@ -1,12 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <!-- For the beta alone (2026-12-30): which apps take testers, the Truly
-         account, promo codes. Opening apps needs nothing. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Which apps take testers, and which version of each Google Play has
+         (2026-12-31). Opening apps needs nothing. No account: nothing here
+         names truly_account, which this app does not have. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- No permission shared with the other Truly apps, as in every one of
-         them: truly_account's. -->
-    <permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
-    <uses-permission android:name="org.unifiedhub.permission.SHARED_SIGN_IN" tools:node="remove" />
     <application
         android:label="A Truly Suite Launcher"
         android:name="${applicationName}"
@@ -53,8 +49,6 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- Its permission is removed above, so it answers no other app. -->
-        <provider android:name="org.unifiedhub.truly_account.SharedSignInProvider" android:exported="false" tools:replace="android:exported" />
     </application>
     <queries>
         <!-- The apps it lists (truly_app_launcher, our_apps.dart): without these Android says
