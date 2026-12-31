@@ -81,7 +81,9 @@ on:
         description: Play tracks for the bundle (comma separated; empty = no bundle upload)
         required: false
         type: string
-        default: 'internal,alpha,beta'
+        # Stays empty: GitHub puts the default in for an empty value, so with
+        # tracks here -Tracks '' uploaded to all of them (2026-12-31).
+        default: ''
       publish:
         description: Publish the APK on trulysuite.com (false sends it private)
         required: false

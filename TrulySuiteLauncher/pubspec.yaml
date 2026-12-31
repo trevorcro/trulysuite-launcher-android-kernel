@@ -1,5 +1,5 @@
 name: truly_suite_launcher
-description: "A Truly Suite Launcher for Google Play: opens every Truly app, and Google Play's page for a missing one."
+description: "A Truly Suite Launcher for Google Play: opens every Truly app, and a web page for a missing one."
 publish_to: 'none'
 
 version: 0.1.0+1
@@ -16,21 +16,13 @@ dependencies:
   # The whole app: the list and the screen.
   truly_app_launcher:
     path: ../packages/truly_app_launcher
-  # Joining our Android beta (the user, 2026-12-30: "bring in the android beta
-  # tester screen from the sign up app"), which needs a Truly account.
-  truly_beta:
-    path: ../packages/truly_beta
-  truly_api_client:
-    path: ../packages/truly_api_client
-  truly_account:
-    path: ../packages/truly_account
-  truly_sign_in:
-    path: ../packages/truly_sign_in
-  # Their profile: logging out and deleting the account.
-  truly_profile:
-    path: ../packages/truly_profile
+  # How each app's beta stands on trulysuite.com. Never truly_account, nor what
+  # brings it: joining the beta is in the browser (the user, 2026-12-31).
+  truly_app_update:
+    path: ../packages/truly_app_update
   truly_ui:
     path: ../packages/truly_ui
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:

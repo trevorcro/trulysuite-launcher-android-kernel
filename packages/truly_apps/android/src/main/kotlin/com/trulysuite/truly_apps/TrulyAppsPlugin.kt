@@ -18,6 +18,8 @@ import java.util.concurrent.Executors
  * Our other apps (truly_apps, the user asked 2026-10-22):
  *
  *   trulysuite/apps  `installed` {id} -> whether that app is on the phone;
+ *                    `fromPlay` {id} -> whether Google Play installed it
+ *                    (2026-12-31);
  *                    `open` {id} -> opened (its launcher activity), false
  *                    when it is not installed;
  *                    `store` {id} -> its page in the Play Store, else the
@@ -59,6 +61,7 @@ class TrulyAppsPlugin : FlutterPlugin {
                 val id = call.argument<String>("id") ?: ""
                 when (call.method) {
                     "installed" -> result.success(launchIntent(app, id) != null)
+                    "fromPlay" -> read(result) { installerOf(app, id) == PLAY }
                     "open" -> result.success(open(app, id))
                     "store" -> result.success(store(app, id))
                     "openSms" -> result.success(openSms(app))
@@ -91,6 +94,15 @@ class TrulyAppsPlugin : FlutterPlugin {
         channel = null
         reader.shutdown()
     }
+
+    /** What installed [id], or null: a cable, say. Throws when it is not here. */
+    private fun installerOf(context: Context, id: String): String? =
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            context.packageManager.getInstallSourceInfo(id).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getInstallerPackageName(id)
+        }
 
     private fun launchable(context: Context): List<Map<String, String>> {
         val pm = context.packageManager
@@ -145,7 +157,7 @@ class TrulyAppsPlugin : FlutterPlugin {
     private fun store(context: Context, id: String): Boolean {
         if (id.isEmpty()) return false
         val play = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$id"))
-            .setPackage("com.android.vending")
+            .setPackage(PLAY)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (start(context, play)) return true
         val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$id"))
@@ -179,6 +191,9 @@ class TrulyAppsPlugin : FlutterPlugin {
 
     companion object {
         const val CHANNEL = "trulysuite/apps"
+
+        /** Google Play's own app. */
+        private const val PLAY = "com.android.vending"
 
         /** An icon's side in pixels: 48 dp on the sharpest screens. */
         private const val ICON = 192
