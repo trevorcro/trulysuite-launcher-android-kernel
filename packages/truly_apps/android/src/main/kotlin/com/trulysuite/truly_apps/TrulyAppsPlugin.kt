@@ -154,10 +154,14 @@ class TrulyAppsPlugin : FlutterPlugin {
      */
     private fun phoneAndMessaging(context: Context): List<String> {
         val telecom = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
-        val phone = notOurs(telecom?.defaultDialerPackage)
-            ?: if (android.os.Build.VERSION.SDK_INT >= 29) notOurs(telecom?.systemDialerPackage) else null
-        val texts = notOurs(android.provider.Telephony.Sms.getDefaultSmsPackage(context))
-            ?: MESSAGES.firstOrNull { launchIntent(context, it) != null }
+        // One switched off in the phone's settings does not open.
+        fun opens(id: String?) = id?.takeIf { launchIntent(context, it) != null }
+        val calls = telecom?.defaultDialerPackage
+        val phone = opens(notOurs(calls))
+            ?: (if (android.os.Build.VERSION.SDK_INT >= 29) opens(notOurs(telecom?.systemDialerPackage)) else null)
+            ?: opens(calls)
+        val sms = android.provider.Telephony.Sms.getDefaultSmsPackage(context)
+        val texts = opens(notOurs(sms)) ?: MESSAGES.firstOrNull { opens(it) != null } ?: opens(sms)
         return listOfNotNull(phone, texts).distinct()
     }
 
