@@ -19,6 +19,8 @@ dependencies:
     path: ../truly_apps
   # iPhone: opening apps by their links. Both: the page to get one from.
   url_launcher: ^6.3.2
+  # iPhone: the name of a shortcut shared as an iCloud link.
+  http: ^1.6.0
   # The apps hidden.
   shared_preferences: ^2.5.5
 
@@ -31,3 +33,7 @@ flutter:
   assets:
     # The listed apps' icons (tool/app_icons.py makes them).
     - assets/apps/
+    # Other apps' official icons, never in Google Play's launcher
+    # (tool/iphone_icons.py). In one line: kernel.ps1 takes "- ios" for a file.
+    - path: assets/iphone/
+      platforms: [ios]
